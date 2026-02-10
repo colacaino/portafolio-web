@@ -1,0 +1,256 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer utilities {
+  .text-balance {
+    text-wrap: balance;
+  }
+}
+
+@layer base {
+  :root {
+    --background: 220 20% 6%;
+    --foreground: 200 20% 92%;
+    --card: 220 18% 9%;
+    --card-foreground: 200 20% 92%;
+    --popover: 220 18% 9%;
+    --popover-foreground: 200 20% 92%;
+    --primary: 174 72% 52%;
+    --primary-foreground: 220 20% 6%;
+    --secondary: 220 15% 14%;
+    --secondary-foreground: 200 15% 75%;
+    --muted: 220 15% 12%;
+    --muted-foreground: 200 10% 50%;
+    --accent: 174 72% 52%;
+    --accent-foreground: 220 20% 6%;
+    --destructive: 0 72% 51%;
+    --destructive-foreground: 0 0% 98%;
+    --border: 220 15% 16%;
+    --input: 220 15% 16%;
+    --ring: 174 72% 52%;
+    --chart-1: 174 72% 52%;
+    --chart-2: 174 50% 40%;
+    --chart-3: 200 60% 45%;
+    --chart-4: 40 80% 60%;
+    --chart-5: 0 72% 51%;
+    --radius: 0.25rem;
+    --sidebar-background: 220 18% 8%;
+    --sidebar-foreground: 200 20% 92%;
+    --sidebar-primary: 174 72% 52%;
+    --sidebar-primary-foreground: 220 20% 6%;
+    --sidebar-accent: 220 15% 14%;
+    --sidebar-accent-foreground: 200 20% 92%;
+    --sidebar-border: 220 15% 16%;
+    --sidebar-ring: 174 72% 52%;
+  }
+}
+
+@layer base {
+  * {
+    @apply border-border;
+  }
+  html, body {
+    @apply bg-background text-foreground;
+    overflow: hidden;
+    height: 100%;
+  }
+}
+
+/* Custom scrollbar CS2 style */
+::-webkit-scrollbar {
+  width: 4px;
+}
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+::-webkit-scrollbar-thumb {
+  background: hsl(174 72% 52% / 0.2);
+  border-radius: 2px;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: hsl(174 72% 52% / 0.4);
+}
+
+/* Glow animation */
+@keyframes pulse-glow {
+  0%, 100% { box-shadow: 0 0 8px hsl(174 72% 52% / 0.15), 0 0 24px hsl(174 72% 52% / 0.08); }
+  50% { box-shadow: 0 0 16px hsl(174 72% 52% / 0.3), 0 0 40px hsl(174 72% 52% / 0.15); }
+}
+
+.animate-pulse-glow {
+  animation: pulse-glow 3s ease-in-out infinite;
+}
+
+/* Panel transition */
+@keyframes panel-in {
+  from {
+    opacity: 0;
+    transform: translateY(8px) scale(0.995);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+.animate-panel-in {
+  animation: panel-in 0.35s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+/* Subtle background grid */
+.bg-grid-pattern {
+  background-image:
+    linear-gradient(hsl(174 72% 52% / 0.06) 1px, transparent 1px),
+    linear-gradient(90deg, hsl(174 72% 52% / 0.06) 1px, transparent 1px);
+  background-size: 34px 34px;
+}
+
+/* Scan line effect */
+@keyframes scan-line {
+  0% { transform: translateY(-100%); }
+  100% { transform: translateY(100vh); }
+}
+
+.scan-line-overlay::after {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 1px;
+  background: linear-gradient(90deg, transparent, hsl(174 72% 52% / 0.12), transparent);
+  animation: scan-line 6s linear infinite;
+  pointer-events: none;
+}
+
+.panel-noise {
+  background-image:
+    radial-gradient(hsl(0 0% 100% / 0.07) 0.8px, transparent 0.8px),
+    radial-gradient(hsl(0 0% 100% / 0.04) 0.8px, transparent 0.8px);
+  background-size: 3px 3px, 5px 5px;
+  background-position: 0 0, 1px 1px;
+}
+
+.panel-grid-overlay {
+  background-image:
+    linear-gradient(0deg, hsl(174 72% 52% / 0.11) 1px, transparent 1px),
+    linear-gradient(90deg, hsl(174 72% 52% / 0.11) 1px, transparent 1px),
+    linear-gradient(0deg, hsl(174 72% 52% / 0.05) 1px, transparent 1px),
+    linear-gradient(90deg, hsl(174 72% 52% / 0.05) 1px, transparent 1px);
+  background-size: 54px 54px, 54px 54px, 9px 9px, 9px 9px;
+  background-position: 0 0, 0 0, 0 0, 0 0;
+  animation: panel-grid-drift 18s linear infinite;
+}
+
+.panel-lines {
+  background-image:
+    linear-gradient(90deg, transparent 0 17px, hsl(174 72% 70% / 0.09) 18px, transparent 19px),
+    linear-gradient(0deg, transparent 0 25px, hsl(174 72% 70% / 0.06) 26px, transparent 27px);
+  background-size: 26px 26px, 28px 28px;
+  animation: panel-lines-drift 20s linear infinite;
+}
+
+.panel-grid-hotspots {
+  background-image:
+    radial-gradient(circle at 15% 25%, hsl(174 72% 58% / 0.2), transparent 24%),
+    radial-gradient(circle at 85% 70%, hsl(174 72% 58% / 0.16), transparent 26%),
+    radial-gradient(circle at 52% 46%, hsl(174 72% 58% / 0.1), transparent 20%);
+  animation: panel-grid-hotspots 10s ease-in-out infinite;
+}
+
+@keyframes panel-grid-drift {
+  from { background-position: 0 0, 0 0, 0 0, 0 0; }
+  to { background-position: 110px 50px, 50px 110px, 40px 20px, 20px 40px; }
+}
+
+@keyframes panel-lines-drift {
+  from { background-position: 0 0, 0 0; }
+  to { background-position: 110px 0, 0 160px; }
+}
+
+@keyframes panel-grid-hotspots {
+  0%, 100% { transform: scale(1); opacity: 0.55; }
+  50% { transform: scale(1.05); opacity: 0.9; }
+}
+
+@keyframes aurora-float {
+  0%, 100% {
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+  50% {
+    transform: translate3d(18px, -10px, 0) scale(1.08);
+  }
+}
+
+@keyframes aurora-float-slow {
+  0%, 100% {
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+  50% {
+    transform: translate3d(-16px, 12px, 0) scale(1.06);
+  }
+}
+
+.aurora-float {
+  animation: aurora-float 12s ease-in-out infinite;
+}
+
+.aurora-float-slow {
+  animation: aurora-float-slow 16s ease-in-out infinite;
+}
+
+@keyframes aurora-pulse {
+  0%, 100% {
+    transform: translate3d(-50%, -50%, 0) scale(0.92);
+    opacity: 0.58;
+  }
+  50% {
+    transform: translate3d(-50%, -50%, 0) scale(1.08);
+    opacity: 0.9;
+  }
+}
+
+.aurora-pulse {
+  animation: aurora-pulse 9s ease-in-out infinite;
+}
+
+/* Skill bar fill */
+@keyframes fill-bar {
+  from { width: 0%; }
+}
+
+/* Tab underline slide */
+@keyframes tab-underline {
+  from { transform: scaleX(0); }
+  to { transform: scaleX(1); }
+}
+
+.animate-tab-underline {
+  animation: tab-underline 0.2s ease-out forwards;
+}
+
+@keyframes social-fly-in {
+  from {
+    opacity: 0;
+    transform: translateY(10px) scale(0.94);
+    filter: blur(2px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+    filter: blur(0);
+  }
+}
+
+.animate-social-fly-in {
+  animation: social-fly-in 0.32s cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+.reduced-motion *,
+.reduced-motion *::before,
+.reduced-motion *::after {
+  animation: none !important;
+  transition: none !important;
+  scroll-behavior: auto !important;
+}
