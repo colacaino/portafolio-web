@@ -25,6 +25,7 @@ import {
   Send,
   X,
   Menu,
+  BarChart3,
 } from "lucide-react"
 
 // â”€â”€â”€ Types â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
@@ -948,8 +949,43 @@ function PanelBackground({
 
 // â”€â”€â”€ HOME PANEL â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
 function HomePanel({ showScanlines, showGrid }: { showScanlines: boolean; showGrid: boolean }) {
+  const [statsOpen, setStatsOpen] = useState(false)
+  const [useCompactStats, setUseCompactStats] = useState(false)
+
+  useEffect(() => {
+    if (typeof window === "undefined") return
+
+    const updateLayoutMode = () => {
+      // Compact mode covers mobile widths and heavy zoom/short viewport heights.
+      setUseCompactStats(window.innerWidth < 1024 || window.innerHeight < 760)
+    }
+
+    updateLayoutMode()
+    window.addEventListener("resize", updateLayoutMode)
+    return () => window.removeEventListener("resize", updateLayoutMode)
+  }, [])
+
+  useEffect(() => {
+    if (!useCompactStats) {
+      setStatsOpen(false)
+    }
+  }, [useCompactStats])
+
+  useEffect(() => {
+    if (!statsOpen) return
+
+    const onKeyDown = (event: KeyboardEvent) => {
+      if (event.key === "Escape") {
+        setStatsOpen(false)
+      }
+    }
+
+    window.addEventListener("keydown", onKeyDown)
+    return () => window.removeEventListener("keydown", onKeyDown)
+  }, [statsOpen])
+
   return (
-    <div className="h-full flex flex-col lg:flex-row overflow-hidden relative">
+    <div className="h-full flex flex-col lg:flex-row overflow-y-auto lg:overflow-hidden relative">
       <PanelBackground
         opacity="opacity-95"
         showScanline={showScanlines}
@@ -958,7 +994,7 @@ function HomePanel({ showScanlines, showGrid }: { showScanlines: boolean; showGr
       />
 
       {/* Left: main profile area */}
-      <div className="flex-1 flex flex-col items-center lg:flex-row lg:items-center justify-center p-4 sm:p-6 lg:p-12 overflow-auto relative z-10 gap-6 lg:gap-12">
+      <div className="flex-1 min-h-0 flex flex-col items-center lg:flex-row lg:items-center justify-start lg:justify-center p-4 sm:p-6 lg:p-12 overflow-visible lg:overflow-auto relative z-10 gap-6 lg:gap-12">
         
         {/* Profile image with effects */}
         <div className="relative flex-shrink-0 group">
@@ -1047,8 +1083,9 @@ function HomePanel({ showScanlines, showGrid }: { showScanlines: boolean; showGr
         </div>
       </div>
 
-      {/* Right: stats sidebar */}
-      <div className="w-full lg:w-72 xl:w-80 border-t lg:border-t-0 lg:border-l border-border/40 bg-card/30 backdrop-blur-sm flex flex-col overflow-auto relative z-10">
+      {/* Right: stats sidebar (desktop/tablet non-compact) */}
+      {!useCompactStats && (
+      <div className="w-full lg:w-72 xl:w-80 max-h-[38vh] lg:max-h-none border-t lg:border-t-0 lg:border-l border-border/40 bg-card/30 backdrop-blur-sm flex flex-col overflow-auto relative z-10">
         <div className="px-5 py-3 border-b border-border/40">
           <span className="font-mono text-[10px] tracking-[0.25em] text-muted-foreground uppercase">
             Estadisticas
@@ -1082,6 +1119,82 @@ function HomePanel({ showScanlines, showGrid }: { showScanlines: boolean; showGr
           </div>
         </div>
       </div>
+      )}
+
+      {/* Compact stats toggle + overlay */}
+      {useCompactStats && (
+        <>
+          <button
+            type="button"
+            onClick={() => setStatsOpen((prev) => !prev)}
+            className={`absolute bottom-4 right-4 z-30 flex items-center gap-2 rounded-full border px-3 py-2 font-mono text-[10px] tracking-[0.15em] uppercase transition-all ${
+              statsOpen
+                ? "border-primary/60 bg-primary/20 text-primary"
+                : "border-border/60 bg-card/90 text-muted-foreground hover:border-primary/40 hover:text-foreground"
+            }`}
+            aria-expanded={statsOpen}
+            aria-label={statsOpen ? "Cerrar estadisticas" : "Abrir estadisticas"}
+          >
+            <BarChart3 className="h-3.5 w-3.5" />
+            Stats
+          </button>
+
+          {statsOpen && (
+            <>
+              <button
+                type="button"
+                aria-label="Cerrar panel de estadisticas"
+                className="absolute inset-0 z-20 bg-black/35"
+                onClick={() => setStatsOpen(false)}
+              />
+
+              <div className="absolute inset-x-3 bottom-3 z-30 max-h-[70vh] overflow-auto border border-border/60 bg-card/95 backdrop-blur-md animate-panel-in">
+                <div className="flex items-center justify-between px-5 py-3 border-b border-border/40">
+                  <span className="font-mono text-[10px] tracking-[0.25em] text-muted-foreground uppercase">
+                    Estadisticas
+                  </span>
+                  <button
+                    type="button"
+                    onClick={() => setStatsOpen(false)}
+                    className="flex items-center gap-1.5 border border-border/60 bg-card/80 px-2 py-1 font-mono text-[9px] tracking-[0.12em] text-muted-foreground uppercase transition-colors hover:border-primary/40 hover:text-foreground"
+                    aria-label="Cerrar estadisticas"
+                  >
+                    <X className="h-3 w-3" />
+                    Cerrar
+                  </button>
+                </div>
+
+                <div className="flex flex-col">
+                  <StatRow label="Proyectos Completados" value="5+" />
+                  <StatRow label="Tecnologias" value="20+" />
+                  <StatRow label="Certificaciones" value="4" />
+                  <StatRow label="WorldSkills Chile" value="#1" highlight />
+                  <StatRow label="Experiencia Laboral" value="5" />
+                  <StatRow label="Analista Programador" value="Hecho" />
+                  <StatRow label="Ingenieria en Informatica" value="En curso" />
+
+                  <div className="px-5 py-3 border-t border-border/40">
+                    <span className="font-mono text-[9px] tracking-[0.2em] text-muted-foreground/60 uppercase mb-2 block">
+                      Stack Principal
+                    </span>
+                    <div className="flex flex-wrap gap-1.5">
+                      {["React", "Node.js", "PostgreSQL", "Express.js", "Tailwind CSS", "Git & GitHub"].map((t) => (
+                        <span
+                          key={t}
+                          className="flex items-center gap-1.5 border border-primary/20 bg-primary/5 px-2 py-0.5 font-mono text-[9px] tracking-wider text-primary/70"
+                        >
+                          <TechIcon name={t} className="h-3 w-3" />
+                          {t.split(" ")[0]}
+                        </span>
+                      ))}
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </>
+          )}
+        </>
+      )}
     </div>
   )
 }
